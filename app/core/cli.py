@@ -1,53 +1,68 @@
+
 import subprocess
 import os
-from dotenv import load_dotenv
 import json
+from dotenv import load_dotenv
 
 load_dotenv()
 
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+GH_PATH = os.path.join(BASE_DIR, ".local", "bin", "gh")
+
+
+def run_gh(args: list[str]):
+    if not os.path.isfile(GH_PATH):
+        raise FileNotFoundError(f"GitHub CLI not found at: {GH_PATH}")
+
+    if not os.access(GH_PATH, os.X_OK):
+        raise PermissionError(f"GitHub CLI is not executable: {GH_PATH}")
+
+    result = subprocess.run(
+        [GH_PATH, *args],
+        capture_output=True,
+        text=True,
+        env=os.environ.copy()
+    )
+
+    if result.returncode != 0:
+        raise RuntimeError(
+            f"GitHub CLI command failed.\n"
+            f"Command: {args}\n"
+            f"Error: {result.stderr}"
+        )
+
+    return result.stdout
+
 
 def start_server_and_machine(name: str):
-    result = subprocess.run(
-        ["gh", "codespace", "ssh", "-c", f"{name}", "--", "cd /workspaces/minecraft_server && ./launch.sh"],
-        capture_output=True,
-        text=True,
-        env=os.environ
-    )
-    if(result.returncode != 0):
-        raise ValueError(f"Error starting server: {result.stderr}")
-    return result.stdout
+    return run_gh([
+        "codespace", "ssh",
+        "-c", name,
+        "--",
+        "cd /workspaces/minecraft_server && ./launch.sh"
+    ])
+
 
 def stop_server(name: str):
-    result = subprocess.run(
-        ["gh", "codespace", "ssh", "-c", f"{name}", "--", "cd /workspaces/minecraft_server && ./stop.sh"],
-        capture_output=True,
-        text=True,
-        env=os.environ
-    )
-    if(result.returncode != 0):
-        raise ValueError(f"Error stopping server: {result.stderr}")
-    return result.stdout
+    return run_gh([
+        "codespace", "ssh",
+        "-c", name,
+        "--",
+        "cd /workspaces/minecraft_server && ./stop.sh"
+    ])
+
 
 def stop_machine(name: str):
-    result =subprocess.run(
-        ["gh", "codespace", "stop","-c", f"{name}"],
-        capture_output=True,
-        text=True,
-        env=os.environ
-    )
-    if(result.returncode != 0):
-        raise ValueError(f"Error stopping machine: {result.stderr}")
+    run_gh([
+        "codespace", "stop",
+        "-c", name
+    ])
+
 
 def list_servers():
-    result = subprocess.run(
-        ["gh", "codespace", "list", "--json", "name,displayName,repository,state"],
-        capture_output=True,
-        text=True,
-        env=os.environ
-    )
-    if(result.returncode != 0):
-        raise ValueError(f"Error listing servers: {result.stderr}")
+    output = run_gh([
+        "codespace", "list",
+        "--json", "name,displayName,repository,state"
+    ])
 
-    servers = json.loads(result.stdout)
-
-    return servers
+    return json.loads(output)

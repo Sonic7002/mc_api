@@ -6,7 +6,11 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+# Go from app/core/ up to the project root
+BASE_DIR = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), "..", "..")
+)
+
 GH_PATH = os.path.join(BASE_DIR, ".local", "bin", "gh")
 
 
@@ -36,27 +40,20 @@ def run_gh(args: list[str]):
 
 def start_server_and_machine(name: str):
     return run_gh([
-        "codespace", "ssh",
-        "-c", name,
-        "--",
+        "codespace", "ssh", "-c", name, "--",
         "cd /workspaces/minecraft_server && ./launch.sh"
     ])
 
 
 def stop_server(name: str):
     return run_gh([
-        "codespace", "ssh",
-        "-c", name,
-        "--",
+        "codespace", "ssh", "-c", name, "--",
         "cd /workspaces/minecraft_server && ./stop.sh"
     ])
 
 
 def stop_machine(name: str):
-    run_gh([
-        "codespace", "stop",
-        "-c", name
-    ])
+    run_gh(["codespace", "stop", "-c", name])
 
 
 def list_servers():
@@ -64,5 +61,4 @@ def list_servers():
         "codespace", "list",
         "--json", "name,displayName,repository,state"
     ])
-
     return json.loads(output)

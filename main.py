@@ -4,9 +4,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1 import server, user, health
 import os
+from app.db.base import Base
+from app.db.session import engine
 
 app = FastAPI(title="MC API")
-
+Base.metadata.create_all(bind=engine)
 origins = os.getenv("ALLOWED_ORIGINS", "*")
 app.add_middleware(CORSMiddleware, allow_origins=origins, allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 

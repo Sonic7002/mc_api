@@ -12,5 +12,5 @@ router = APIRouter(prefix="/user", tags=["user"])
 def get_current_user_info(User = Depends(get_current_user), db: Session =  Depends(get_db), service: UserService = Depends(get_user_service)):
     try:
         return User
-    except ValueError as e:
+    except Exception as e:
         raise HTTPException(status_code=404, detail=str(e))

@@ -15,7 +15,7 @@ class ServerService:
         print(output)
 
     def stop_server(self, name: str):
-        if get_state(name) == "Running":
+        if get_state(name) == "Available":
             output = self.cli.stop_server(name)
             print(output)
             self.cli.stop_machine(name)

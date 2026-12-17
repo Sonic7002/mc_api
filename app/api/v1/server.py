@@ -16,7 +16,7 @@ def list_servers(User = Depends(get_current_user), service: ServerService = Depe
     try:
         servers = service.list_servers()
         return servers
-    except ValueError as e:
+    except Exception as e:
         raise HTTPException(status_code=404, detail=str(e))
 
 @router.post("/start/{name}")
@@ -26,7 +26,7 @@ def start_server(name: str, user = Depends(get_current_user), service: ServerSer
         service.start_server(id_name)
         log_service.create_log(db, user, name, "START SERVER", True, None)
         return {"message": f"Server '{name}' started successfully."}
-    except ValueError as e:
+    except Exception as e:
         log_service.create_log(db, user, name, "START SERVER", False, str(e))
         raise HTTPException(status_code=404, detail=str(e))
 
@@ -37,6 +37,6 @@ def stop_server(name: str, user = Depends(get_current_user), db: Session =  Depe
         service.stop_server(id_name)
         log_service.create_log(db, user, name, "STOP SERVER", True, None)
         return {"message": f"Server '{name}' stopped successfully."}
-    except ValueError as e:
+    except Exception as e:
         log_service.create_log(db, user, name, "STOP SERVER", False, str(e))
         raise HTTPException(status_code=404, detail=str(e))

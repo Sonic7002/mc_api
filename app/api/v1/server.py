@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
-from ...core.name import get_name
+from ...core.util import get_name
 from ...db.session import get_db
 from ..dependencies.deps import get_server_service
 from ...services.log_service import LogService
@@ -24,10 +24,10 @@ def start_server(name: str, user = Depends(get_current_user), service: ServerSer
     try:
         id_name = get_name(name)
         service.start_server(id_name)
-        log_service.create_log(db, user, "START SERVER", True, None)
+        log_service.create_log(db, user, name, "START SERVER", True, None)
         return {"message": f"Server '{name}' started successfully."}
     except ValueError as e:
-        log_service.create_log(db, user, "START SERVER", False, str(e))
+        log_service.create_log(db, user, name, "START SERVER", False, str(e))
         raise HTTPException(status_code=404, detail=str(e))
 
 @router.post("/stop/{name}")
@@ -35,8 +35,8 @@ def stop_server(name: str, user = Depends(get_current_user), db: Session =  Depe
     try:
         id_name = get_name(name)
         service.stop_server(id_name)
-        log_service.create_log(db, user, "STOP SERVER", True, None)
+        log_service.create_log(db, user, name, "STOP SERVER", True, None)
         return {"message": f"Server '{name}' stopped successfully."}
     except ValueError as e:
-        log_service.create_log(db, user, "STOP SERVER", False, str(e))
+        log_service.create_log(db, user, name, "STOP SERVER", False, str(e))
         raise HTTPException(status_code=404, detail=str(e))

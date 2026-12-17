@@ -11,6 +11,7 @@ class Log(Base):
     id: Mapped[PyUUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid4)
     name: Mapped[str] = mapped_column(ForeignKey("users.name"), nullable=False)
     name_id: Mapped[PyUUID] = mapped_column(ForeignKey("users.id"), nullable=False)
+    server_name: Mapped[str] = mapped_column(String, nullable=False)
     action: Mapped[str] = mapped_column(String, nullable=False)
     success: Mapped[bool] = mapped_column(nullable=False)
     error_msg: Mapped[str|None] = mapped_column(String, nullable=True)

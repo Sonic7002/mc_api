@@ -1,4 +1,5 @@
 from ..core import cli
+from ..core.util import  get_state
 
 class ServerService:
 
@@ -14,6 +15,9 @@ class ServerService:
         print(output)
 
     def stop_server(self, name: str):
-        output = self.cli.stop_server(name)
-        print(output)
-        self.cli.stop_machine(name)
+        if get_state(name) == "Running":
+            output = self.cli.stop_server(name)
+            print(output)
+            self.cli.stop_machine(name)
+        else:
+            raise ValueError(f"Server is not running.")

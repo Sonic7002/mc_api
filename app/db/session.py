@@ -1,14 +1,15 @@
+
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from typing import Generator
 import os
 
 DATABASE_URL = os.getenv("DATABASE_URL")
-if not DATABASE_URL:
-    raise RuntimeError("Fatal Eror! Database URL is missing.")
 
-engine = create_engine(DATABASE_URL, echo=False, future=True)
-# turn echo True when debugging SQL
+if not DATABASE_URL:
+    raise RuntimeError("Fatal Error! Database URL is missing.")
+
+engine = create_engine(DATABASE_URL, echo=False, future=True, pool_pre_ping=True, pool_recycle=300)
 
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 

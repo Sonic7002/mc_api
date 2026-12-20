@@ -41,14 +41,14 @@ def run_gh(args: list[str]):
 def start_server_and_machine(name: str):
     return run_gh([
         "codespace", "ssh", "-c", name, "--",
-        "cd /workspaces/minecraft_server && ./launch.sh"
+        "cd /workspaces/*/ && ./launch.sh"
     ])
 
 
 def stop_server(name: str):
     return run_gh([
         "codespace", "ssh", "-c", name, "--",
-        "cd /workspaces/minecraft_server && ./stop.sh"
+        "cd /workspaces/*/ && ./stop.sh"
     ])
 
 
